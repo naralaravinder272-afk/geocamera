@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Geolocation + Front Camera + Capture Link</title>
+  <style>
+    video, canvas { width: 100%; max-width: 350px; margin-top: 10px; }
+    button { padding: 10px 15px; margin-top: 10px; }
+    #shareLink { word-break: break-all; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<h2>Geo + Front Camera + Capture Link</h2>
+
+<button id="getLocationBtn">Get Geolocation</button>
+<p id="location"></p>
+
+<video id="video" autoplay playsinline></video>
+<button id="captureBtn">Capture Photo</button>
+
+<canvas id="canvas"></canvas>
+
+<p><strong>Generated Link:</strong></p>
+<p id="shareLink"></p>
+
+<script>
+
+let latitude = null;
+let longitude = null;
+
+document.getElementById('getLocationBtn').onclick = function() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        latitude = pos.coords.latitude;
+        longitude = pos.coords.longitude;
+
+        document.getElementById("location").innerText =
+          `Latitude: ${latitude}, Longitude: ${longitude}`;
+      },
+      err => {
+        document.getElementById("location").innerText = "Location access denied.";
+      }
+    );
+  }
+};
+
+async function startFrontCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" }
+    });
+    document.getElementById("video").srcObject = stream;
+  } catch (e) {
+    alert("Unable to access front camera");
+  }
+}
+
+startFrontCamera();
+
+document.getElementById("captureBtn").onclick = function () {
+  const video = document.getElementById("video");
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  ctx.drawImage(video, 0, 0);
+
+  const imageData = canvas.toDataURL("image/png");
+
+  const link = `https://${"YOUR-USERNAME"}.github.io/geocamera/?lat=${latitude}&lng=${longitude}&img=${encodeURIComponent(imageData)}`;
+
+  document.getElementById("shareLink").innerText = link;
+};
+
+</script>
+</body>
+</html>
